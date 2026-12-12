@@ -91,13 +91,7 @@ Preserve these boundaries and invariants:
 Run checks proportionate to the change. The full project validation is:
 
 ```bash
-.venv/bin/python -m compileall -q careerflow tests run.py
-.venv/bin/python -m unittest discover -s tests -v
-node --check careerflow/static/app.js
-node tests/test_analytics_ui.cjs
-node tests/test_ats_ui.cjs
-node tests/test_responsive_ui.cjs
-node tests/test_spa_workflows.cjs
+.venv/bin/python scripts/check.py
 ```
 
 Use targeted tests while iterating, then run every relevant command above. Cross-layer, persistence, lifecycle, or broadly shared UI changes normally require the full suite. Tests must use temporary SQLite and storage paths, never working data. Perform focused manual UI/API checks when automation does not cover the changed behavior.

@@ -24,17 +24,15 @@ python3 -m venv .venv
 Run the complete local checks:
 
 ```bash
-.venv/bin/python -m compileall -q careerflow tests run.py
-.venv/bin/python -m unittest discover -s tests -v
-node --check careerflow/static/app.js
-node tests/test_analytics_ui.cjs
-node tests/test_ats_ui.cjs
-node tests/test_responsive_ui.cjs
-node tests/test_spa_workflows.cjs
-.venv/bin/ruff check careerflow tests run.py
-.venv/bin/bandit -r careerflow run.py -ll
+.venv/bin/python scripts/check.py
+.venv/bin/ruff check careerflow tests setup scripts run.py
+.venv/bin/bandit -r careerflow setup scripts run.py -ll
 .venv/bin/pip-audit --local
 ```
+
+`scripts/check.py --group python` and `--group ui` select focused checks; the default runs both. UI suites use `tests/helpers/ui-assets.cjs` to load actual script/CSS order. The suite layout, dependency boundaries and resource load contract are documented in [architecture](docs/architecture.md).
+
+Build and check distributions with `.venv/bin/python -m build --no-isolation` and `.venv/bin/python scripts/check_distribution.py dist/*.whl`. Development dependencies and constraints come from `pyproject.toml`; keep the hash-locked `requirements-dev.lock` synchronized when changing them. Do not introduce a second requirements manifest.
 
 The tests use temporary SQLite and storage paths. Do not point test settings at `data/` or `storage/`.
 

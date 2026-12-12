@@ -36,7 +36,7 @@ dev = [
 include = ["careerflow*"]
 
 [tool.setuptools.package-data]
-careerflow = ["static/*"]
+careerflow = ["static/*", "static/js/**/*.js", "static/js/*.js", "static/css/*.css", "static/assets/**/*"]
 
 [tool.ruff]
 line-length = 100

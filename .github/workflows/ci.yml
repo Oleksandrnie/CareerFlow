@@ -44,34 +44,31 @@ jobs:
 
       - name: Check Python syntax and tests
         run: |
-          python -m compileall -q careerflow tests run.py
-          python -m unittest discover -s tests -v
+          python scripts/check.py --group python
 
       - name: Check browser contracts
         run: |
-          node --check careerflow/static/app.js
-          node tests/test_analytics_ui.cjs
-          node tests/test_ats_ui.cjs
-          node tests/test_responsive_ui.cjs
-          node tests/test_spa_workflows.cjs
+          python scripts/check.py --group ui
 
       - name: Check lint and changed-file formatting
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          ruff check careerflow tests run.py
+          ruff check careerflow tests setup scripts run.py
           base="$BASE_SHA"
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             base="HEAD^"
           fi
-          mapfile -t python_files < <(git diff --name-only "$base" HEAD -- '*.py')
+          mapfile -t python_files < <(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.py')
           if [ "${#python_files[@]}" -gt 0 ]; then
             ruff format --check -- "${python_files[@]}"
           fi
 
       - name: Build source and wheel distributions
         if: matrix.python-version == '3.11'
-        run: python -m build --no-isolation
+        run: |
+          python -m build --no-isolation
+          python scripts/check_distribution.py dist/*.whl
 
   security:
     name: Security and dependency checks
@@ -93,7 +90,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
 
       - name: Run Bandit
-        run: bandit -r careerflow run.py -ll
+        run: bandit -r careerflow setup scripts run.py -ll
 
       - name: Audit installed dependencies
         run: pip-audit --local

@@ -83,13 +83,13 @@ An asynchronous model run can finish after its resume or vacancy changes. Its re
 
 ## Implementation map
 
-- Localized built-in prompts and dirty-text preservation: [`careerflow/static/app.js`](../careerflow/static/app.js).
-- ATS assessment service, source snapshots/hashes, result validation, and deterministic score calculation: [`careerflow/ats_review.py`](../careerflow/ats_review.py).
+- Localized built-in prompts and dirty-text preservation: [`ai.js`](../careerflow/static/js/features/ai.js), [`appearance.js`](../careerflow/static/js/core/appearance.js).
+- ATS assessment service, source snapshots/hashes, result validation, and deterministic score calculation: [`careerflow/features/ats/review_service.py`](../careerflow/features/ats/review_service.py).
 - Additive SQLite schema and migration version 11: [`careerflow/db.py`](../careerflow/db.py).
-- Assessment HTTP endpoints and app registration: [`careerflow/routes_ats.py`](../careerflow/routes_ats.py), [`careerflow/api.py`](../careerflow/api.py).
-- Resume-deletion redaction: [`careerflow/resumes.py`](../careerflow/resumes.py).
-- ATS review controls and result rendering: [`careerflow/static/app.js`](../careerflow/static/app.js), [`careerflow/static/app.css`](../careerflow/static/app.css).
-- Focused API/provenance/deletion tests: [`tests/test_ats_review.py`](../tests/test_ats_review.py), [`tests/test_ats_ui.cjs`](../tests/test_ats_ui.cjs), [`tests/test_spa_workflows.cjs`](../tests/test_spa_workflows.cjs).
+- Assessment HTTP endpoints and app registration: [`careerflow/features/ats/routes_ats.py`](../careerflow/features/ats/routes_ats.py), [`careerflow/api.py`](../careerflow/api.py).
+- Resume-deletion redaction: [`careerflow/features/resumes/service.py`](../careerflow/features/resumes/service.py).
+- ATS review controls and result rendering: [`careerflow/static/js/features/ats.js`](../careerflow/static/js/features/ats.js), [`careerflow/static/app.css`](../careerflow/static/app.css).
+- Focused API/provenance/deletion tests: [`tests/api/test_ats_review.py`](../tests/api/test_ats_review.py), [`tests/ui/test_ats_ui.cjs`](../tests/ui/test_ats_ui.cjs), [`tests/ui/test_spa_workflows.cjs`](../tests/ui/test_spa_workflows.cjs).
 - Product documentation: [`README.md`](../README.md), [`README.ru.md`](../README.ru.md).
 
 ## Validation and open limits

@@ -31,6 +31,8 @@ FastAPI routes → domain services → SQLite + local file storage
         └── optional, explicit Codex CLI action
 ```
 
+Implementation map: `careerflow/features/` contains each domain's HTTP routes and services; `documents/` handles local extraction and safe URL import; `integrations/` contains the explicit Codex adapter. `api.py`, `config.py` and `db.py` remain the composition, path configuration and SQLite owners. The browser shell is `static/index.html`, with common JavaScript in `static/js/core/`, feature views in `static/js/features/`, ordered CSS layers in `static/css/`, and reusable icons in `static/assets/icons/`. See [architecture and move rationale](docs/architecture.md).
+
 The project uses Python 3.11 or newer, FastAPI, SQLite from the Python standard library, vanilla JavaScript and CSS. Documents are processed locally. Vacancy URL import fetches public static HTML and does not run page JavaScript or use site credentials.
 
 ## Quick start
@@ -41,6 +43,13 @@ Requirements: Python 3.11 or newer. To use the **AI / Codex** module, install th
 git clone https://github.com/Oleksandrnie/CareerFlow.git
 cd CareerFlow
 ./start.sh
+```
+
+On Windows, run `start.cmd`. Both platform launchers use `setup/bootstrap.py` to create or reuse `.venv`, install the application from the checkout, and forward arguments and exit codes. They work from another working directory. Set `PYTHON_BIN` to select an interpreter; Python 3.11+ is required for both the bootstrap and existing environment.
+
+```sh
+./start.sh --port 8001 --no-browser
+# Windows: start.cmd --port 8001 --no-browser
 ```
 
 Open <http://127.0.0.1:8000>. Press `Ctrl+C` to stop the server. The first run creates local `data/` and `storage/` directories.
@@ -75,6 +84,8 @@ CareerFlow reads optional `KEY=VALUE` settings from `.env` in the project root. 
 | `CAREERFLOW_CLEANING_CODEX_MODEL`, `CAREERFLOW_CLEANING_CODEX_EFFORT` | `gpt-5.6-luna`, `low` | Vacancy-cleaning model and effort. |
 | `CAREERFLOW_CLEANING_ESCALATION_CODEX_MODEL`, `CAREERFLOW_CLEANING_ESCALATION_CODEX_EFFORT` | `gpt-5.6-sol`, `medium` | Optional escalation profile for vacancy cleaning. |
 
+Runtime paths are computed in `config.py`. Relative `CAREERFLOW_DATA_DIR`, `CAREERFLOW_STORAGE_DIR` and `CAREERFLOW_DATABASE` paths are anchored to the project root, and `~` is expanded. Default locations have not moved. If you previously launched from another directory with relative overrides, set absolute paths to that existing data before upgrading; nothing is automatically relocated. Installed wheels default to the installation root: use explicit writable data/storage paths when installing outside a checkout.
+
 Do not put API keys, passwords or access tokens in `.env`. CareerFlow does not need a provider API key; the Codex CLI uses its own local authentication.
 
 ### Network access
@@ -100,19 +111,22 @@ Create the hash-locked development environment and run the project checks:
 python3 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements-dev.lock
 .venv/bin/python -m pip install --no-deps --no-build-isolation -e .
-.venv/bin/python -m compileall -q careerflow tests run.py
-.venv/bin/python -m unittest discover -s tests -v
-node --check careerflow/static/app.js
-node tests/test_analytics_ui.cjs
-node tests/test_ats_ui.cjs
-node tests/test_responsive_ui.cjs
-node tests/test_spa_workflows.cjs
-.venv/bin/ruff check careerflow tests run.py
-.venv/bin/bandit -r careerflow run.py -ll
+.venv/bin/python scripts/check.py
+.venv/bin/ruff check careerflow tests setup scripts run.py
+.venv/bin/bandit -r careerflow setup scripts run.py -ll
 .venv/bin/pip-audit --local
 ```
 
-`requirements-dev.lock` pins the full development dependency tree and package hashes from `pyproject.toml`.
+`scripts/check.py` runs Python compilation and recursive unittest discovery, checks every browser JavaScript file with Node, then runs all four UI suites. Use `--group python` or `--group ui` for targeted iteration. Tests are grouped under `tests/api/`, `tests/domain/`, `tests/integration/`, `tests/tooling/` and `tests/ui/`; shared helpers and synthetic fixtures live under `tests/helpers/` and `tests/fixtures/`. The UI harness reads script and stylesheet order from the actual entry points.
+
+```sh
+.venv/bin/python -m build --no-isolation
+.venv/bin/python scripts/check_distribution.py dist/*.whl
+```
+
+The distribution check loads the wheel outside the checkout with temporary data and verifies every packaged static asset. CI uses these same check commands. `setup/` owns installation; `scripts/` owns repeatable maintenance/checks. Add a `tools/` directory only when there is a real manual diagnostic tool to store.
+
+`pyproject.toml` is the dependency source of truth; the application needs only its main dependencies, and development/check tools are in the `dev` extra. There is no JavaScript package manager or build dependency. `requirements-dev.lock` pins the full development dependency tree and package hashes from `pyproject.toml`.
 
 The Node checks use Node.js 24 or newer. Tests use temporary database and storage directories. Never put private resumes or vacancy material into tests, examples, screenshots, or issue reports. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution instructions and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 

@@ -11,6 +11,11 @@ from pathlib import Path
 ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
+def default_project_root() -> Path:
+    """Stable checkout/package root; runtime data locations are never relocated."""
+    return Path(__file__).resolve().parent.parent
+
+
 def load_project_env(project_root: Path) -> None:
     """Load simple KEY=VALUE entries from .env without overriding the shell."""
 
@@ -52,11 +57,18 @@ class Settings:
 
     @classmethod
     def from_env(cls, project_root: Path | None = None) -> "Settings":
-        root = Path(project_root or Path(__file__).resolve().parent.parent)
+        root = (
+            Path(project_root) if project_root is not None else default_project_root()
+        ).resolve()
         load_project_env(root)
-        data_dir = Path(os.getenv("CAREERFLOW_DATA_DIR", root / "data")).resolve()
-        storage_dir = Path(os.getenv("CAREERFLOW_STORAGE_DIR", root / "storage")).resolve()
-        database_path = Path(os.getenv("CAREERFLOW_DATABASE", data_dir / "careerflow.db")).resolve()
+
+        def runtime_path(name: str, default: Path) -> Path:
+            path = Path(os.getenv(name, str(default))).expanduser()
+            return (path if path.is_absolute() else root / path).resolve()
+
+        data_dir = runtime_path("CAREERFLOW_DATA_DIR", root / "data")
+        storage_dir = runtime_path("CAREERFLOW_STORAGE_DIR", root / "storage")
+        database_path = runtime_path("CAREERFLOW_DATABASE", data_dir / "careerflow.db")
         return cls(
             project_root=root,
             data_dir=data_dir,

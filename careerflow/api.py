@@ -12,16 +12,18 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
-from .config import Settings
-from .db import Database
-from .routes_ats import assessment_router as ats_assessment_router
-from .routes_ats import router as ats_router
-from .routes_ai_reports import router as ai_reports_router
-from .routes_analytics import router as analytics_router
-from .routes_codex import router as codex_router
-from .routes_resumes import router as resumes_router
-from .routes_tracking import router as tracking_router
-from .routes_vacancies import router as vacancies_router
+from careerflow.config import Settings
+from careerflow.db import Database
+from careerflow.features.ats.routes_ats import assessment_router as ats_assessment_router
+from careerflow.features.ats.routes_ats import router as ats_router
+from careerflow.features.ai.routes_ai import router as ai_router
+from careerflow.features.analytics.routes_analytics import router as analytics_router
+from careerflow.integrations.routes_codex import router as codex_router
+from careerflow.features.resumes.routes_resumes import router as resumes_router
+from careerflow.features.tracking.routes_tracking import router as tracking_router
+from careerflow.features.vacancies.routes_vacancies import router as vacancies_router
+
+from careerflow.features.reports.routes_reports import router as reports_router
 
 MAX_REQUEST_BODY_BYTES = 101 * 1024 * 1024
 
@@ -150,7 +152,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(ats_router)
     application.include_router(ats_assessment_router)
     application.include_router(tracking_router)
-    application.include_router(ai_reports_router)
+    application.include_router(ai_router)
+    application.include_router(reports_router)
     application.include_router(analytics_router)
     application.include_router(codex_router)
 

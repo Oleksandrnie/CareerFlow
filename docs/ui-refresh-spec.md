@@ -26,14 +26,14 @@
 
 Подтверждено по исходникам:
 
-- приложение — vanilla JavaScript SPA: `careerflow/static/index.html`, `app.js`, `app.css`;
+- приложение — vanilla JavaScript SPA: `careerflow/static/index.html`, `js/core/`, `js/features/`, `css/`; `app.js` — запуск, `app.css` — порядок слоёв;
 - верхняя навигация содержит «Вакансии», «Главное резюме» и «Аналитика»;
 - у вакансии семь вкладок: Overview, Resume, ATS, AI / Codex, Timeline, Notes, Files;
 - уже есть английский и русский интерфейс, светлая и тёмная темы, мобильный drawer списка вакансий, сохранение последней вакансии и её вкладки;
 - CSS содержит несколько последовательных переопределений общих правил и breakpoints; некоторые цвета заданы напрямую, а `--accent` для AI-оценки не определён;
 - responsive-тесты частично проверяют текст CSS регулярными выражениями, поэтому сами по себе не подтверждают геометрию в браузере.
 
-Источники для реализации: [app.css](../careerflow/static/app.css), [app.js](../careerflow/static/app.js), [responsive UI tests](../tests/test_responsive_ui.cjs), [SPA workflow tests](../tests/test_spa_workflows.cjs).
+Источники для реализации: [CSS layers](../careerflow/static/css/), [feature views](../careerflow/static/js/features/), [responsive UI tests](../tests/ui/test_responsive_ui.cjs), [SPA workflow tests](../tests/ui/test_spa_workflows.cjs).
 
 ## 4. Визуальное направление
 

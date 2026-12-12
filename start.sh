@@ -32,15 +32,4 @@ if [ -z "$PYTHON_BIN" ]; then
   exit 1
 fi
 
-if [ ! -x .venv/bin/python ]; then
-  "$PYTHON_BIN" -m venv .venv
-  .venv/bin/python -m pip install --upgrade pip
-fi
-
-if ! supports_project_python .venv/bin/python; then
-  echo "The existing .venv uses Python older than 3.11. Recreate that environment with a supported Python version." >&2
-  exit 1
-fi
-
-.venv/bin/python -m pip install --disable-pip-version-check -e .
-exec .venv/bin/python run.py
+exec "$PYTHON_BIN" "$PROJECT_DIR/setup/bootstrap.py" "$@"

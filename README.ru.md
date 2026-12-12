@@ -144,16 +144,24 @@ SQLite metadata + local storage
 
 Backend использует стандартный `sqlite3` без ORM. При старте схема создаётся или обновляется до v11, включая историю версий менеджерских аудитов и сопоставлений ATS с сохранением источников, версии рубрики, языка, модели и результата. Старые ATS-записи без снимка входных данных остаются в истории, но считаются устаревшими до повторного анализа. Аналитика доступна через read-only `GET /api/analytics`; ATS-оценки не влияют на воронку и не считаются вероятностью трудоустройства. ATS и Codex вынесены в отдельные модули, чтобы их можно было менять независимо от CRUD.
 
+Карта исходников и обоснование переносов: [docs/architecture.md](docs/architecture.md). В `careerflow/features/` каждая предметная область содержит маршруты и сервисы; `documents/` объединяет разбор документов и безопасный URL-импорт, `integrations/` — адаптер Codex. `api.py`, `config.py`, `db.py` сохраняют сборку приложения, вычисление путей и SQLite. Общая логика SPA находится в `static/js/core/`, экраны — в `static/js/features/`, слои CSS — в `static/css/`, общие иконки — в `static/assets/icons/`.
+
+На Windows используйте `start.cmd`. Оба платформенных скрипта вызывают общий `setup/bootstrap.py`: создание или повторное использование `.venv`, установка приложения, передача аргументов и кодов выхода. Например: `./start.sh --port 8001 --no-browser` (Windows: `start.cmd --port 8001 --no-browser`). `PYTHON_BIN` позволяет выбрать Python 3.11+. Запуск поддерживается из другого рабочего каталога.
+
+Стандартные `data/` и `storage/` остаются на месте. Относительные переопределения путей теперь вычисляются от корня проекта; `~` раскрывается. Если раньше относительный путь указывал на данные в другом рабочем каталоге, перед обновлением укажите абсолютный путь к ним. Автоматического переноса данных нет. Для установки wheel вне checkout задайте доступные для записи абсолютные пути данных и хранилища.
+
 ## Проверка
 
+Источник зависимостей — `pyproject.toml`; инструменты разработки выделены в extra `dev`, а `requirements-dev.lock` фиксирует версии и хеши. Подготовка окружения:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-dev.lock
+.venv/bin/python -m pip install --no-deps --no-build-isolation -e .
+```
+
 ```bash
-.venv/bin/python -m compileall -q careerflow tests run.py
-.venv/bin/python -m unittest discover -s tests -v
-node --check careerflow/static/app.js
-node tests/test_analytics_ui.cjs
-node tests/test_ats_ui.cjs
-node tests/test_responsive_ui.cjs
-node tests/test_spa_workflows.cjs
+.venv/bin/python scripts/check.py
 ```
 
 Тесты используют временные SQLite/storage-каталоги и не затрагивают рабочие данные.
@@ -170,3 +178,12 @@ node tests/test_spa_workflows.cjs
 ## Лицензия
 
 CareerFlow распространяется по GNU General Public License версии 3 или, на ваш выбор, любой более поздней версии (`GPL-3.0-or-later`). Полный текст находится в [`LICENSE`](LICENSE). Copyright © 2026 Oleksandr Niemchenko.
+
+Проверки разделены на `tests/api/`, `tests/domain/`, `tests/integration/`, `tests/tooling/`, `tests/ui/`; общие helpers и синтетические данные — `tests/helpers/` и `tests/fixtures/`. `scripts/check.py` проверяет весь Python, синтаксис каждого JS-файла и все четыре UI-набора. Можно выбрать `--group python` или `--group ui`. Node.js 24+ нужен только для UI-проверок.
+
+```sh
+.venv/bin/python -m build --no-isolation
+.venv/bin/python scripts/check_distribution.py dist/*.whl
+```
+
+Последняя команда проверяет wheel вне checkout: импорты, API и все статические ресурсы с временными данными. CI использует те же команды. `setup/` содержит установку, `scripts/` — повторяемые проверки; отдельного ручного диагностического инструмента пока нет.

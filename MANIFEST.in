@@ -1,0 +1,10 @@
+include run.py start.sh start.cmd README.ru.md CONTRIBUTING.md SECURITY.md requirements-dev.lock
+recursive-include setup *.py
+recursive-include scripts *.py
+recursive-include docs *.md
+recursive-include examples *.md *.txt
+recursive-include tests *.py *.cjs *.md *.txt
+recursive-include careerflow/static *.html *.js *.css *.svg
+prune temporary
+prune data
+prune storage
