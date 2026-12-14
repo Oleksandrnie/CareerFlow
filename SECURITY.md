@@ -8,7 +8,7 @@ Security fixes are prepared for the current `0.1.x` development line. Older vers
 
 Please do not disclose a vulnerability in a public issue or include a resume, vacancy, database, attachment, log, or other personal data in a report.
 
-Use GitHub's **Report a vulnerability** flow for this repository when private vulnerability reporting is available. If that option is unavailable, contact the maintainer privately through the [CareerFlow GitHub profile](https://github.com/Oleksandrnie) and ask for a private reporting channel. Include a concise description, affected version/commit, impact, and safe reproduction steps using synthetic data. Do not include working credentials or exploit payloads that access real user data.
+Use GitHub's **Report a vulnerability** flow for this repository when private vulnerability reporting is available. If that option is unavailable, contact the maintainer privately through the [CareerFlow GitHub profile](https://github.com/oniem23) and ask for a private reporting channel. Include a concise description, affected version/commit, impact, and safe reproduction steps using synthetic data. Do not include working credentials or exploit payloads that access real user data.
 
 The maintainer will acknowledge a report when possible, validate it, and coordinate a fix and disclosure timeline with the reporter. Please allow time for a fix before public disclosure.
 
